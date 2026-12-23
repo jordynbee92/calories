@@ -81,9 +81,11 @@ svg{display:block}.ic{width:1.25em;height:1.25em;fill:none;stroke:currentColor;s
 .bar{position:relative;height:8px;border-radius:4px;background:var(--faint)}
 .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--c)}
 .bar i::after{content:"";position:absolute;right:-7px;top:-3px;width:14px;height:14px;border-radius:50%;background:var(--card);background:light-dark(#fff,#1a2136);border:3px solid var(--c)}
-/* Nutrients to keep an eye on: no goals, so no bars */
-.also{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 0 14px;border-top:1px solid var(--faint);font-size:14px;color:var(--soft)}
-.also b{display:block;font-size:16px;font-weight:600;color:var(--ink)}
+/* Nutrients with a guideline amount: a most, or a least */
+.also{display:grid;gap:12px;padding:14px 0 16px;border-top:1px solid var(--faint);font-size:14px}
+.also>div{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:10px}
+.also em{font-style:normal;font-weight:600;text-align:right;min-width:104px}.also em small{font-size:14px;font-weight:400;color:var(--soft)}
+.also .bar{height:6px}.also .bar i{border-radius:3px}.also .bar i::after{display:none}
 
 /* Goals this week */
 .wk{display:grid;grid-template-columns:minmax(78px,1.7fr) repeat(7,1fr);gap:11px 5px;align-items:center;text-align:center;font-size:14px}
@@ -241,7 +243,7 @@ let last=null,view='day',tab='today',metric=null,base=null,open=new Set();
 // Data: {today, updated, baseline, goals, days:{date:{eaten|null, workouts, walk, protein, carbs, fat, exercise, satfat, fiber, sugar}}, weights:[[date, lb]] newest first, scans, name}
 function sample(){
   const today=key(new Date()), v=[[1240,263],[1650,263],[1980,310],[null,332],[1720,0],[2310,0],[1590,240],[1810,277],[1490,0],[2240,180],[null,0],[1680,295],[1530,0],[1900,150]];
-  return {today,updated:Date.now()-6e4,baseline:1900,sample:true,goals:{protein:110,walk:45,weight:155,macros:{protein:120,carbs:210,fat:65}},weights:[[1,163.4],[2,163.9],[5,163.6],[8,164.4],[12,165]].map(([n,w])=>[back(today,n),w]),
+  return {today,updated:Date.now()-6e4,baseline:1900,sample:true,goals:{protein:110,walk:45,weight:155,macros:{protein:120,carbs:210,fat:65},nutrients:{satfat:{max:22},fiber:{min:28},sugar:{max:100}}},weights:[[1,163.4],[2,163.9],[5,163.6],[8,164.4],[12,165]].map(([n,w])=>[back(today,n),w]),
     days:Object.fromEntries(v.map(([eaten,workouts],i)=>[back(today,i),{eaten,workouts,...(eaten&&{protein:Math.round(eaten/16),carbs:Math.round(eaten/9.5),fat:Math.round(eaten/31),satfat:Math.round(eaten/95),fiber:Math.round(eaten/80),sugar:Math.round(eaten/40)}),walk:workouts?Math.round(workouts/4.2):0,...(i%3===1&&{exercise:'Wrestling, Stair Climbing'})}])),
     scans:{dates:['2024-03-10','2025-08-20'],rows:[['Muscle','Total lean mass','lb','104.2','107.9'],['Muscle','Arms','lb','10.1','11.0'],['Muscle','Legs','lb','35.6','36.8'],['Fat','Fat mass','lb','55.4','50.1'],['Fat','Body fat','%','33.5','30.6'],['Other','BMI','','27.1','26.8']],notes:[]}};
 }
@@ -289,7 +291,10 @@ function goals(d){
     const b=el('div',r,null,'bar');el('i',b).style.width=Math.max(3,Math.min(97,v/goal*100))+'%';const e=el('em',r,N(v));el('small',e,' of '+goal+' g');return r}));
   // Shown once the phone has sent any of them. A dash means nothing has arrived for today.
   const more=[['satfat','Saturated fat'],['fiber','Fiber'],['sugar','Total sugar']].filter(([k])=>Object.values(d.days).some(x=>x[k]!=null));
-  if(more.length){const a=el('div',m,null,'also');more.forEach(([k,n])=>{const e=el('div',a);el('b',e,t[k]==null?'–':N(t[k])+' g');e.append(n)})}
+  if(more.length){const a=el('div',m,null,'also');more.forEach(([k,n])=>{
+    const {min,max}=(g.nutrients||{})[k]||{}, lim=min||max, v=t[k], over=max&&v>max, e=el('div',a);el('span',e,n);
+    const b=el('div',e,null,lim?'bar':'');if(lim&&v>0){const i=el('i',b);i.style.width=Math.max(2,Math.min(100,v/lim*100))+'%';e.style.setProperty('--c',over?'var(--sur)':min?'var(--walk)':'var(--exe)')}
+    el('small',el('em',e,v==null?'–':N(v)+(lim?'':' g')),lim?' of '+lim+' g '+(min?'min':'max'):'')})}
   const ks=[...Array(7)].map((_,i)=>back(d.today,at(d.today).getDay()-i)), w=$('wk');w.replaceChildren();el('span',w);
   ks.forEach(k=>el('span',w,'SMTWTFS'[at(k).getDay()],'d'+(k===d.today?' t':'')));
   [['Deficit','var(--def)',k=>k<d.today&&val(d,k)<0,d.today],['Protein','var(--pro)',k=>((d.days[k]||{}).protein||0)>=g.protein],['Walk','var(--walk)',k=>((d.days[k]||{}).walk||0)>=g.walk],['Exercise','var(--exe)',k=>!!(d.days[k]||{}).exercise]].forEach(([n,c,hit,wait])=>{
