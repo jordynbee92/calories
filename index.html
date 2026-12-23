@@ -12,7 +12,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f5fb,#0d1220);--card:light-dark(#fffffff2,#1a2136ee);--ink:light-dark(#171a26,#f3f5fc);--soft:light-dark(#646a7e,#a2abc4);--faint:light-dark(#e6e8f1,#2c3550);
 --edge:light-dark(#ffffff,#2a3452);--shade:light-dark(#4a5a8f1f,#00000050);
---cal:#ff8a1f;--cal2:#ffc531;--pro:#f2477e;--pro2:#ff9aa8;--walk:#17b26a;--walk2:#b4e62e;--carb:#f5a800;--fat:#8a6cf5;
+--cal:#ff8a1f;--cal2:#ffc531;--pro:#f2477e;--pro2:#ff9aa8;--walk:#17b26a;--walk2:#b4e62e;--exe:#4f7dff;--carb:#f5a800;--fat:#8a6cf5;
 --def:light-dark(#0b9e8e,#1fb8a5);--sur:light-dark(#ef6518,#ff7d36);--defink:light-dark(#08776b,#4fd6c4);--surink:light-dark(#b9430a,#ff9d66);
 --sky1:#3f8fd2;--sky2:#b9dcf5;--sky3:#fdf3df;--far:#9db9d8;--mid:#8fbf9a;--near:#7fb364;--front:#5c9a55;--cloud:#ffffff}
 .evening{--sky1:#5c6fb8;--sky2:#f2a58f;--sky3:#ffdca6;--far:#9a83b5;--mid:#8d7f9c;--near:#6f8168;--front:#4d6a52;--cloud:#ffe3d3}
@@ -235,11 +235,11 @@ const NS='http://www.w3.org/2000/svg', sv=(t,a,o={})=>{const e=document.createEl
 const icon=(id,a)=>{const s=sv('svg',a,{class:'ic','aria-hidden':'true'});sv('use',s,{href:'#i-'+id});return s};
 let last=null,view='day',tab='today',metric=null,base=null,open=new Set();
 
-// Data: {today, updated, baseline, goals, days:{date:{eaten|null, workouts, walk, protein, carbs, fat}}, weights:[[date, lb]] newest first, scans, name}
+// Data: {today, updated, baseline, goals, days:{date:{eaten|null, workouts, walk, protein, carbs, fat, exercise}}, weights:[[date, lb]] newest first, scans, name}
 function sample(){
   const today=key(new Date()), v=[[1240,263],[1650,263],[1980,310],[null,332],[1720,0],[2310,0],[1590,240],[1810,277],[1490,0],[2240,180],[null,0],[1680,295],[1530,0],[1900,150]];
   return {today,updated:Date.now()-6e4,baseline:1900,sample:true,goals:{protein:110,walk:45,weight:155,macros:{protein:120,carbs:210,fat:65}},weights:[[1,163.4],[2,163.9],[5,163.6],[8,164.4],[12,165]].map(([n,w])=>[back(today,n),w]),
-    days:Object.fromEntries(v.map(([eaten,workouts],i)=>[back(today,i),{eaten,workouts,...(eaten&&{protein:Math.round(eaten/16),carbs:Math.round(eaten/9.5),fat:Math.round(eaten/31)}),walk:workouts?Math.round(workouts/4.2):0}])),
+    days:Object.fromEntries(v.map(([eaten,workouts],i)=>[back(today,i),{eaten,workouts,...(eaten&&{protein:Math.round(eaten/16),carbs:Math.round(eaten/9.5),fat:Math.round(eaten/31)}),walk:workouts?Math.round(workouts/4.2):0,...(i%3===1&&{exercise:'Wrestling, Stair Climbing'})}])),
     scans:{dates:['2024-03-10','2025-08-20'],rows:[['Muscle','Total lean mass','lb','104.2','107.9'],['Muscle','Arms','lb','10.1','11.0'],['Muscle','Legs','lb','35.6','36.8'],['Fat','Fat mass','lb','55.4','50.1'],['Fat','Body fat','%','33.5','30.6'],['Other','BMI','','27.1','26.8']],notes:[]}};
 }
 const val=(d,k)=>{const x=d.days[k];return x&&x.eaten!=null?x.eaten-d.baseline-x.workouts:null};
@@ -286,7 +286,7 @@ function goals(d){
     const b=el('div',r,null,'bar');el('i',b).style.width=Math.max(3,Math.min(97,v/goal*100))+'%';const e=el('em',r,N(v));el('small',e,' of '+goal+' g');return r}));
   const ks=[...Array(7)].map((_,i)=>back(d.today,at(d.today).getDay()-i)), w=$('wk');w.replaceChildren();el('span',w);
   ks.forEach(k=>el('span',w,'SMTWTFS'[at(k).getDay()],'d'+(k===d.today?' t':'')));
-  [['Deficit','var(--def)',k=>k<d.today&&val(d,k)<0,d.today],['Protein','var(--pro)',k=>((d.days[k]||{}).protein||0)>=g.protein],['Walk','var(--walk)',k=>((d.days[k]||{}).walk||0)>=g.walk]].forEach(([n,c,hit,wait])=>{
+  [['Deficit','var(--def)',k=>k<d.today&&val(d,k)<0,d.today],['Protein','var(--pro)',k=>((d.days[k]||{}).protein||0)>=g.protein],['Walk','var(--walk)',k=>((d.days[k]||{}).walk||0)>=g.walk],['Exercise','var(--exe)',k=>!!(d.days[k]||{}).exercise]].forEach(([n,c,hit,wait])=>{
     el('span',w,n,'n');ks.forEach(k=>{const y=k<=d.today&&hit(k),e=el('i',w,null,y?'y':k>=d.today?'f':'');e.style.setProperty('--c',c);e.setAttribute('role','img');e.setAttribute('aria-label',n+', '+name(k)+': '+(y?'done':k>=d.today?'not yet':'not done'));if(y)icon('check',e)})});
 }
 // A smooth line that passes through every point without overshooting.
@@ -348,7 +348,7 @@ function trends(d){
     el('b',r,a==null?(few&&p.now&&ate.length?'In progress':N(work)+' cal'):N(Math.abs(a))+(few?'':' a day'));el('small',r,a==null?(few&&p.now&&ate.length?'today':'from workouts'):a<0?'deficit':'surplus');
     icon('next',s);
     const pro=ate.filter(x=>x.protein!=null);
-    el('p',e,[few?'Burned '+N(d.baseline+work)+(work?', '+N(work)+' of it from workouts':'')+'.':N(work)+' calories from workouts in total.',!few&&b.length&&tally(b)+'.',pro.length&&(few?N(x.protein)+' g protein, '+N(x.carbs||0)+' g carbs, '+N(x.fat||0)+' g fat.':'About '+N(mean(pro.map(x=>x.protein)))+' g of protein a day.'),walk&&'Walked '+N(walk)+' minutes.'].filter(Boolean).join(' '));
+    el('p',e,[few?'Burned '+N(d.baseline+work)+(work?', '+N(work)+' of it from workouts':'')+'.':N(work)+' calories from workouts in total.',!few&&b.length&&tally(b)+'.',pro.length&&(few?N(x.protein)+' g protein, '+N(x.carbs||0)+' g carbs, '+N(x.fat||0)+' g fat.':'About '+N(mean(pro.map(x=>x.protein)))+' g of protein a day.'),walk&&'Walked '+N(walk)+' minutes.',few?x.exercise&&'Exercise: '+x.exercise+'.':xs.some(x=>x.exercise)&&'Exercised on '+xs.filter(x=>x.exercise).length+(xs.filter(x=>x.exercise).length===1?' day.':' days.')].filter(Boolean).join(' '));
     e.open=open.has(p.id);e.ontoggle=()=>open[e.open?'add':'delete'](p.id);return e}));
   if(!list.length){const p=el('p',log,'Days appear here once you log food or a workout.','soft');p.style.padding='16px 0'}
   $('how').textContent='Burned is '+N(d.baseline)+' a day plus the active calories from your workouts. Days with no food logged are left out of the balance.';
