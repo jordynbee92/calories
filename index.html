@@ -222,6 +222,7 @@ nav [aria-pressed=true]{background:light-dark(#e9ecf6,#36415f);color:var(--ink)}
 </div>
 <nav id="nav" hidden aria-label="Pages"><button data-t="today" aria-pressed="true"><svg class="ic"><use href="#i-home"/></svg>Today</button><button data-t="trends" aria-pressed="false"><svg class="ic"><use href="#i-trend"/></svg>Trends</button><button data-t="dexa" aria-pressed="false"><svg class="ic"><use href="#i-body"/></svg>DEXA</button></nav>
 <script>{
+const source=d=>(d.head.innerHTML+d.body.innerHTML).trim(), mine=source(document); // this page as published, before anything changes it
 // The page holds no numbers. A private code, pasted once and kept on this phone, says where they are and unlocks them.
 const demo=location.search==='?demo', keep={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let code=keep.get('code');
@@ -450,8 +451,17 @@ matchMedia('(prefers-color-scheme:dark)').onchange=()=>last&&draw(last);
 // On a wide screen, stretch the scenery instead of cropping away the sky.
 const fit=()=>document.querySelector('#scene svg').setAttribute('preserveAspectRatio',innerWidth>640?'none':'xMidYMax slice');fit();addEventListener('resize',fit);
 addEventListener('resize',()=>last&&tab==='trends'&&trends(last));
-$('go').onclick=()=>load();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+// The Home Screen app can keep an old copy of this page open. If a different one is published, switch to it, once per version.
+async function renew(){
+  try{
+    const r=await fetch(location.href,{cache:'reload'}), html=await r.text(), n=new DOMParser().parseFromString(html,'text/html');
+    if(!r.ok||!n.getElementById('go')||source(n)===mine||sessionStorage.getItem('tried')===html||$('wt').value||$('code').value)return false;
+    sessionStorage.setItem('tried',html);location.reload();return true;
+  }catch(e){return false}
+}
+const fresh=()=>{load();renew()};
+$('go').onclick=fresh;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 setInterval(()=>{if(!document.hidden&&code)load()},60000);
 draw0();
 // Show the last numbers at once, then bring in new ones.
