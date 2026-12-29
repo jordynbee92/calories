@@ -220,6 +220,7 @@ select{min-height:44px;padding:0 12px;border:0;border-radius:14px;background:var
 .each .row b{font-weight:700;white-space:nowrap}.each .row b small,.each p{font-size:14px;font-weight:400;color:var(--soft)}
 .each .bar{margin-top:7px}.each .bar i::after{display:none}
 /* Lifts */
+#liftmiss{display:flex;align-items:center;gap:4px;margin-top:18px;padding:12px 6px 12px 16px;box-shadow:0 6px 24px var(--shade),inset 0 0 0 2px #4f7dff}#lmgo{color:inherit;text-decoration:none}#lmno{display:grid;place-items:center;flex:none;width:44px;height:44px;color:var(--soft)}#lmno .ic{width:18px;height:18px}
 .sets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sets .chip small{font-weight:400;color:var(--soft)}.sets .warm{background:none;box-shadow:inset 0 0 0 1px var(--faint);font-weight:500;color:var(--soft)}
 .lift{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;width:100%;min-height:66px;padding:9px 0;text-align:left}.lift+.lift{border-top:1px solid var(--faint)}
 .lift b{display:block;font-weight:600;line-height:1.3}.lift small{font-size:14px;color:var(--soft)}
@@ -259,6 +260,7 @@ nav [aria-pressed=true]{background:light-dark(#e9ecf6,#36415f);color:var(--ink)}
 <symbol id="i-lift" viewBox="0 0 24 24"><path d="M8 12h8M8 6.500v11M16 6.500v11M4.500 9v6M19.500 9v6"/></symbol>
 <symbol id="i-belt" viewBox="0 0 24 24"><path d="M3 8.500h18M3 12.500h18M10 7.500h4v6h-4ZM10.500 13.500 7 20M13.500 13.500 17 20"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 <symbol id="i-next" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
@@ -295,6 +297,7 @@ nav [aria-pressed=true]{background:light-dark(#e9ecf6,#36415f);color:var(--ink)}
 <form id="cform"><input id="code" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-label="Page code" placeholder="Page code"><button class="pill" style="width:100%;margin-top:10px">Connect</button></form><p id="cmsg" role="status" style="margin-top:10px;font-weight:600"></p></section></main>
 
 <main id="today" hidden>
+<div class="card" id="liftmiss" hidden><a id="lmgo" class="arrive" href="https://link.strong.app/"></a><button id="lmno" aria-label="Hide this reminder"><svg class="ic"><use href="#i-x"/></svg></button></div>
 <div class="rings lit" id="rings"></div>
 <section class="card tip"><h2><svg class="ic" style="color:#7a6cf0"><use href="#i-spark"/></svg><span id="tiph"></span></h2><p id="tip"></p></section>
 <button class="card arrive" id="gamelink"></button>
@@ -420,7 +423,7 @@ function draw(d){
   $('upd').textContent=d.sample?'Sample numbers, not yours':d.updated?'Updated '+new Date(d.updated).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}):'Nothing sent from your phone yet';
   TABS.forEach(t=>$(t).hidden=tab!==t);
   const rested=Array.isArray(d.sleep)&&d.sleep.length>0;document.querySelector('[data-t=sleep]').hidden=document.querySelector('[data-m=sleep]').hidden=!rested;
-  if(tab==='today'){now(d);teaser(d);sleepLink(d);workoutLink(d);liftLink(d,$('liftlink'));goals(d);weight(d)}else if(tab==='workouts'){workouts(d);liftLink(d,$('liftlink2'))}else if(tab==='lifts')lifts(d);else if(tab==='sleep')sleep(d);else if(tab==='game')game(d);else if(tab==='trends')trends(d);else dexa(d.scans);
+  if(tab==='today'){liftMissing(d);now(d);teaser(d);sleepLink(d);workoutLink(d);liftLink(d,$('liftlink'));goals(d);weight(d)}else if(tab==='workouts'){workouts(d);liftLink(d,$('liftlink2'))}else if(tab==='lifts')lifts(d);else if(tab==='sleep')sleep(d);else if(tab==='game')game(d);else if(tab==='trends')trends(d);else dexa(d.scans);
 }
 // A ring keeps its element between draws, so it moves from the old value instead of starting over.
 function ring(box,id,part,color,big,small){
@@ -810,6 +813,14 @@ function liftLink(d,b){
   b.hidden=!Array.isArray(d.lifts);if(b.hidden)return;const B=liftBook(d), w=B.days[0], n=w?w.all.filter(x=>x.best).length:0;
   b.replaceChildren();const i=el('span',b,null,'badge');i.style.setProperty('--c','#4f7dff');icon('lift',i);const t=el('span',b);
   el('b',t,w?'Last lift: '+w.title:'See your lifts here');el('small',t,w?name(w.k)+', '+plural(w.all.length,'exercise')+(n?', '+plural(n,'new best'):''):'Bring in your workouts from Strong','soft').style.fontSize='14px';icon('next',b);b.onclick=toLifts;
+}
+// A lifting workout from the watch in the last week, on a day with nothing from Strong. Any link.strong.app address opens the Strong app on the phone.
+function liftMissing(d){
+  const box=$('liftmiss');box.hidden=true;if(!Array.isArray(d.lifts)||!d.lifts.length)return;
+  const have=new Set(d.lifts.map(r=>r[0])), hid=(keep.get('nolift')||'').split(','), k=[...new Set(sessions(d).filter(s=>s.name==='Lifting'&&s.k>=back(d.today,6)&&!have.has(s.k)&&!hid.includes(s.k)).map(s=>s.k))][0];if(!k)return;
+  const ago=gap(k,d.today), a=$('lmgo');a.replaceChildren();const i=el('span',a,null,'badge');i.style.setProperty('--c','#4f7dff');icon('lift',i);const t=el('span',a);
+  el('b',t,(ago===0?'Today’s':ago===1?'Yesterday’s':name(k,{weekday:'long'})+'’s')+' lift is missing its details');el('small',t,'Open Strong and share it','soft').style.fontSize='14px';icon('next',a);
+  $('lmno').onclick=()=>{keep.set('nolift',[k,...hid].filter(Boolean).slice(0,20).join());draw(last)};box.hidden=false;
 }
 function lifts(d){
   const B=liftBook(d), any=B.days.length>0;$('liftbox').hidden=!any;$('liftnone').hidden=any;if(!any)return;
