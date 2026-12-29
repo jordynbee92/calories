@@ -801,13 +801,13 @@ function liftBook(d){
   const by=new Map(), days=new Map();
   d.lifts.forEach(([k,time,title,name,sets,note])=>{const x={k,id:k+' '+time,title,name,note,sets:String(sets).split(', ').map(readSet)};
     if(!by.has(name))by.set(name,{name,all:[]});by.get(name).all.unshift(x);if(!days.has(x.id))days.set(x.id,{id:x.id,k,title,all:[]});days.get(x.id).all.push(x)});
-  by.forEach(e=>{const s=e.all.flatMap(x=>x.sets).filter(worked);e.kinds=s.some(x=>x.w<0)?['help']:s.some(x=>x.w>0&&x.reps)?['one','top','vol']:s.some(x=>x.reps)?['reps']:s.some(x=>x.mi)?['mi']:['sec'];
+  by.forEach(e=>{const s=e.all.flatMap(x=>x.sets).filter(worked);e.kinds=s.some(x=>x.w<0)?['help']:s.some(x=>x.w>0&&x.reps)?(e.all.filter(x=>x.sets.some(q=>worked(q)&&q.w>0)).length*2<e.all.length?['reps','one','top']:['one','top','vol']):s.some(x=>x.reps)?['reps']:s.some(x=>x.mi)?['mi']:['sec'];
     const m=LM[e.kinds[0]];let best=null;e.all.forEach(x=>{x.v=m.get(x.sets);x.best=best!=null&&x.v>best+1e-9;if(x.v!=null)best=best==null?x.v:Math.max(best,x.v)});e.seen=e.all.filter(x=>x.v!=null)});
   liftRows=d.lifts;return liftData={by,list:[...by.values()],days:[...days.values()]};
 }
 const change=(e,m)=>{const v=e.all.map(x=>m.get(x.sets)).filter(x=>x!=null);return v.length>1?v[v.length-1]-v[0]:null};
 const moved=(c,m)=>Math.abs(c)<.05||m.f(c)===m.f(0)?'No change':m.less?m.f(c)+(c>0?' less':' more'):(c>0?'Up ':'Down ')+m.f(Math.abs(c));
-let liftName=null,liftKind='one',liftAt=0,liftAll=false;
+let liftName=null,liftKind=null,liftAt=0,liftAll=false;
 const toLifts=()=>{tab='lifts';liftAt=0;scrollTo(0,0);draw(last)};
 function liftLink(d,b){
   b.hidden=!Array.isArray(d.lifts);if(b.hidden)return;const B=liftBook(d), w=B.days[0], n=w?w.all.filter(x=>x.best).length:0;
