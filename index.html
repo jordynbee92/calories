@@ -206,6 +206,19 @@ select{min-height:44px;padding:0 12px;border:0;border-radius:14px;background:var
 .nights span{width:26px;margin:4px auto 0;line-height:26px;border-radius:50%}.nights [aria-pressed=true] span{background:var(--ink);color:var(--bg);font-weight:700}
 .nights div{width:min(26px,100%);margin:0 auto;border-radius:8px;overflow:hidden}.nights div i{display:block;background:var(--c)}.nights div.zero{height:4px;background:var(--faint)}
 .nights hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:1.5px dashed var(--ink);opacity:.4;pointer-events:none}
+
+/* Workouts. In the month, every kind has its own fixed spot under the date, so color isn't the only clue. */
+.wk>.n small{display:block;font-size:14px;font-weight:400;line-height:1.2;color:var(--soft)}
+#wogrid{grid-template-columns:minmax(98px,1.7fr) repeat(7,1fr)}#wogrid i{font-style:normal;font-size:13px;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:14px}.cal>span{color:var(--soft);font-weight:500}
+.cal button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:48px;border-radius:12px;font-weight:500}
+.cal button:disabled{color:var(--soft);opacity:.55;cursor:default}.cal .has{background:light-dark(#eef0f7,#273050);font-weight:600}.cal .t{box-shadow:inset 0 0 0 1.5px var(--soft)}
+.cal [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.cal div{display:grid;grid-auto-flow:column;gap:2px;height:6px}.cal i{width:6px;height:6px;border-radius:50%}.cal i.y{background:var(--c)}
+#wosay{margin-top:14px;padding-top:12px;border-top:1px solid var(--faint)}
+.each{padding:12px 0}.each+.each{border-top:1px solid var(--faint)}.each .lab i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.each .row b{font-weight:700;white-space:nowrap}.each .row b small,.each p{font-size:14px;font-weight:400;color:var(--soft)}
+.each .bar{margin-top:7px}.each .bar i::after{display:none}
 nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:6px max(8px,env(safe-area-inset-right)) max(6px,calc(env(safe-area-inset-bottom) - 6px)) max(8px,env(safe-area-inset-left));background:light-dark(#fffffff0,#1a2239f0);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 -1px 0 var(--edge),0 -8px 26px #1a254a1f}
 nav button{display:grid;justify-items:center;gap:1px;flex:1;max-width:104px;min-width:0;padding:7px 0 6px;border-radius:18px;font-size:13px;font-weight:600;color:var(--soft)}
 nav .ic{width:23px;height:23px}
@@ -235,6 +248,9 @@ nav [aria-pressed=true]{background:light-dark(#e9ecf6,#36415f);color:var(--ink)}
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.500c3.500 4 6 7 6 10.500a6 6 0 0 1-12 0c0-3.500 2.500-6.500 6-10.500Z"/></symbol>
 <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3.500 7.500 4.200v8.600L12 20.500l-7.500-4.200V7.700ZM4.500 7.700 12 12l7.500-4.300M12 12v8.500"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.200A8 8 0 0 1 9.800 4 8 8 0 1 0 20 14.200Z"/></symbol>
+<symbol id="i-stairs" viewBox="0 0 24 24"><path d="M3.500 20h4.500v-5h4.500v-5H17V5h3.500"/></symbol>
+<symbol id="i-lift" viewBox="0 0 24 24"><path d="M8 12h8M8 6.500v11M16 6.500v11M4.500 9v6M19.500 9v6"/></symbol>
+<symbol id="i-belt" viewBox="0 0 24 24"><path d="M3 8.500h18M3 12.500h18M10 7.500h4v6h-4ZM10.500 13.500 7 20M13.500 13.500 17 20"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
 <symbol id="i-next" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
@@ -277,6 +293,7 @@ nav [aria-pressed=true]{background:light-dark(#e9ecf6,#36415f);color:var(--ink)}
 <button class="card arrive" id="gamelink"></button>
 <button class="card arrive" id="scoop" aria-pressed="false" hidden><span class="badge" style="--c:#7a6cf0"><svg class="ic"><use href="#i-scoop"/></svg></span><span><b id="scooph"></b><small class="soft" id="scoops" style="font-size:14px"></small></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></button><p id="scoopmsg" role="status"></p>
 <button class="card arrive" id="sleeplink" hidden></button>
+<button class="card arrive" id="wolink"></button>
 <h2 class="sec">Energy balance</h2>
 <section class="card"><div class="row"><p class="val" id="bal"></p><span class="chip" id="balchip"></span></div>
 <div class="scale"><i id="knob"></i></div><div class="ends"><span>Deficit</span><span>Even</span><span>Surplus</span></div>
@@ -294,6 +311,15 @@ nav [aria-pressed=true]{background:light-dark(#e9ecf6,#36415f);color:var(--ink)}
 <section class="card tip"><h2><svg class="ic" style="color:#7a6cf0"><use href="#i-moon"/></svg><span id="stiph"></span></h2><p id="stip"></p></section>
 <div id="stagebox"><h2 class="sec">Stages</h2><section class="card"><div id="hyp"></div><div id="stages"></div></section></div>
 <h2 class="sec">Last seven nights</h2><section class="card"><div class="nights" id="nights"></div><div class="facts" id="sfacts"></div></section>
+</main>
+
+<main id="workouts" hidden>
+<div class="seg" id="wospan" role="group" aria-label="Time range" style="margin-top:22px;background:var(--card)"><button data-w="week" aria-pressed="true">Week</button><button data-w="month" aria-pressed="false">Month</button></div>
+<section class="card"><div class="row"><div><b id="woh" style="font-weight:700"></b><p class="soft" id="wod"></p></div><div class="turn" id="woturn"></div></div>
+<div id="wobox" style="margin-top:16px"></div><p id="wosay" role="status" hidden></p><div class="three" id="wosum"></div></section>
+<h2 class="sec">Average calories per workout</h2><section class="card" id="wokinds" style="padding-block:4px"></section>
+<h2 class="sec">Every workout</h2><section class="card" id="wolist" style="padding-block:4px"></section>
+<p class="soft" id="wonote" style="margin:14px 6px 0;font-size:14px"></p>
 </main>
 
 <main id="game" hidden>
@@ -336,13 +362,15 @@ const word=b=>Math.round(b)===0?'Even':N(Math.abs(b))+(b<0?' deficit':' surplus'
 const el=(t,a,text,c)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(c)e.className=c;if(a)a.append(e);return e};
 const NS='http://www.w3.org/2000/svg', sv=(t,a,o={})=>{const e=document.createElementNS(NS,t);for(const k in o)e.setAttribute(k,o[k]);if(a)a.append(e);return e};
 const icon=(id,a)=>{const s=sv('svg',a,{class:'ic','aria-hidden':'true'});sv('use',s,{href:'#i-'+id});return s};
-const TABS=['today','sleep','game','trends','dexa'];
+const TABS=['today','workouts','sleep','game','trends','dexa'];
 let last=null,view='day',tab='today',metric=null,base=null,open=new Set();
 
-// Data: {today, updated, baseline, goals, days:{date:{eaten|null, workouts, walk, protein, carbs, fat, exercise, satfat, fiber, sugar}}, weights:[[date, lb]] newest first, sleep:[[date it ended, minutes asleep, from, to, deep, rem, core, awake, pieces like 'C65 D30 A2']] newest first, scans, name}
+// Data: {today, updated, baseline, goals, days:{date:{eaten|null, workouts, walk, protein, carbs, fat, exercise, satfat, fiber, sugar}}, weights:[[date, lb]] newest first, workoutLog:[[date, type, minutes, active calories]] newest first, sleep:[[date it ended, minutes asleep, from, to, deep, rem, core, awake, pieces like 'C65 D30 A2']] newest first, scans, name}
 function sample(){
   const today=key(new Date()), v=[[1240,263],[1650,263],[1980,310],[null,332],[1720,0],[2310,0],[1590,240],[1810,277],[1490,0],[2240,180],[null,0],[1680,295],[1530,0],[1900,150]];
-  return {today,updated:Date.now()-6e4,baseline:1900,sample:true,goals:{protein:110,walk:45,weight:155,sleep:420,macros:{protein:120,carbs:210,fat:65},nutrients:{satfat:{max:22},fiber:{min:28},sugar:{max:100}}},sleep:[[0,'23:05',0],[1,'22:40',25],[2,'00:10',-45],[4,'22:20',50],[5,'23:00',10],[6,'23:45',-30],[8,'22:50',15],[9,'22:30',30],[10,'00:30',-60],[12,'23:00',5]].map(([n,from,more])=>{const p='C38 D42 C25 R14 A3 C52 D31 C28 R26 C61 A6 R33 C'+(74+more)+' R21',s={C:0,D:0,R:0,A:0};p.split(' ').forEach(x=>s[x[0]]+=+x.slice(1));const t=(from.slice(0,2)*60+ +from.slice(3)+s.C+s.D+s.R+s.A)%1440;return[back(today,n),s.C+s.D+s.R,from,String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0'),s.D,s.R,s.C,s.A,p]}),creatine:[1,2,3,4,6,7].map(n=>back(today,n)),weights:[[1,163.4],[2,163.9],[5,163.6],[8,164.4],[12,165]].map(([n,w])=>[back(today,n),w]),
+  const kinds=[['Walking',3],['Stair Climbing',2],['Walking',4],['Traditional Strength Training',3],['Walking',2],['Wrestling',3],['Walking',5]], workoutLog=[];
+  for(let n=0;n<60;n++){const k=back(today,n);kinds.forEach(([t,m],i)=>{if((n*3+i*2)%7<m&&(i%2||n%3!==1)&&(i<3||n%2)&&(i!==4))workoutLog.push([k,t,24+(n*7+i*11)%31,t==='Walking'?95+(n*13)%60:190+(n*17+i*29)%170])})}
+  return {today,updated:Date.now()-6e4,baseline:1900,sample:true,workoutLog,goals:{protein:110,walk:45,weight:155,sleep:420,macros:{protein:120,carbs:210,fat:65},nutrients:{satfat:{max:22},fiber:{min:28},sugar:{max:100}}},sleep:[[0,'23:05',0],[1,'22:40',25],[2,'00:10',-45],[4,'22:20',50],[5,'23:00',10],[6,'23:45',-30],[8,'22:50',15],[9,'22:30',30],[10,'00:30',-60],[12,'23:00',5]].map(([n,from,more])=>{const p='C38 D42 C25 R14 A3 C52 D31 C28 R26 C61 A6 R33 C'+(74+more)+' R21',s={C:0,D:0,R:0,A:0};p.split(' ').forEach(x=>s[x[0]]+=+x.slice(1));const t=(from.slice(0,2)*60+ +from.slice(3)+s.C+s.D+s.R+s.A)%1440;return[back(today,n),s.C+s.D+s.R,from,String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0'),s.D,s.R,s.C,s.A,p]}),creatine:[1,2,3,4,6,7].map(n=>back(today,n)),weights:[[1,163.4],[2,163.9],[5,163.6],[8,164.4],[12,165]].map(([n,w])=>[back(today,n),w]),
     days:Object.fromEntries([...v,...v,...v].map(([eaten,workouts],i)=>[back(today,i),{eaten,workouts,...(eaten&&{protein:Math.round(eaten/16),carbs:Math.round(eaten/9.5),fat:Math.round(eaten/31),satfat:Math.round(eaten/95),fiber:Math.round(eaten/80),sugar:Math.round(eaten/40)}),walk:workouts?Math.round(workouts/4.2):0,...(i%3===1&&{exercise:i%2?'Traditional Strength Training':'Rowing, Stair Climbing'})}])),
     scans:{dates:['2024-03-10','2025-08-20'],rows:[['Muscle','Total lean mass','lb','104.2','107.9'],['Muscle','Arms','lb','10.1','11.0'],['Muscle','Legs','lb','35.6','36.8'],['Fat','Fat mass','lb','55.4','50.1'],['Fat','Body fat','%','33.5','30.6'],['Other','BMI','','27.1','26.8']],notes:[]}};
 }
@@ -355,11 +383,11 @@ function draw(d){
   last=d;const h=new Date().getHours(), who=d.name?', '+d.name:'';$('setup').hidden=true;$('nav').hidden=false;
   document.body.className=dark()?'night':h>=17||h<6?'evening':'';
   $('date').textContent=name(d.today,{weekday:'long',month:'long',day:'numeric'});
-  $('hello').textContent={today:h<12?'Good morning'+who:h<17?'Good afternoon'+who:'Good evening'+who,sleep:'Sleep',game:'Your climb',trends:'Trends',dexa:'Body composition'}[tab];
+  $('hello').textContent={today:h<12?'Good morning'+who:h<17?'Good afternoon'+who:'Good evening'+who,workouts:'Workouts',sleep:'Sleep',game:'Your climb',trends:'Trends',dexa:'Body composition'}[tab];
   $('upd').textContent=d.sample?'Sample numbers, not yours':d.updated?'Updated '+new Date(d.updated).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}):'Nothing sent from your phone yet';
   TABS.forEach(t=>$(t).hidden=tab!==t);
   const rested=Array.isArray(d.sleep)&&d.sleep.length>0;document.querySelector('[data-t=sleep]').hidden=document.querySelector('[data-m=sleep]').hidden=!rested;
-  if(tab==='today'){now(d);teaser(d);sleepLink(d);goals(d);weight(d)}else if(tab==='sleep')sleep(d);else if(tab==='game')game(d);else if(tab==='trends')trends(d);else dexa(d.scans);
+  if(tab==='today'){now(d);teaser(d);sleepLink(d);workoutLink(d);goals(d);weight(d)}else if(tab==='workouts')workouts(d);else if(tab==='sleep')sleep(d);else if(tab==='game')game(d);else if(tab==='trends')trends(d);else dexa(d.scans);
 }
 // A ring keeps its element between draws, so it moves from the old value instead of starting over.
 function ring(box,id,part,color,big,small){
@@ -662,6 +690,60 @@ function sleep(d){
   if(seven.length)[[hm(avg),'average asleep'],bank!=null&&[bank===0?'Even':hm(Math.abs(bank)),(bank<0?'short of':'ahead of')+' goal over '+plural(seven.length,'night')],[usual(2),'usually asleep by'],[usualWake(seven,by),'usually up at']].filter(Boolean).forEach(([v,t])=>{const e=el('div',f);el('b',e,v);el('span',e,t)});
 }
 const usualWake=(ks,by)=>clock(mean(ks.map(k=>mins(by.get(k)[3]))));
+// Workouts. The four that matter always show, the rest only when they happen.
+const KINDS=[['Stair stepper',/stair|step/i,'stairs','#e8730c'],['Lifting',/strength|lift|weight/i,'lift','#4f7dff'],['Jiu-jitsu',/wrestl|jiu|martial|grappl/i,'belt','#a855c7'],['Walking',/walk/i,'walk','#12a064']];
+const kindOf=t=>{const k=KINDS.find(x=>x[1].test(t));return k?{name:k[0],icon:k[2],c:k[3]}:{name:t,icon:'bolt',c:'var(--soft)'}};
+// Days from before single workouts were kept still say what was done, but not always how long or how much.
+function sessions(d){
+  const log=d.workoutLog||[], has=new Set(log.map(r=>r[0])), num=v=>v===''||v==null?null:+v, list=log.map(r=>({k:r[0],...kindOf(String(r[1])),min:num(r[2]),cal:num(r[3])||null}));
+  Object.entries(d.days).forEach(([k,x])=>{if(has.has(k))return;const e=(x.exercise||'').split(', ').filter(Boolean), one=e.length+(x.walk?1:0)===1, cal=one&&x.workouts||null;
+    e.forEach(t=>list.push({k,...kindOf(t),min:null,cal}));if(x.walk)list.push({k,...kindOf('Walking'),min:x.walk,cal})});
+  return list.filter(s=>s.k<=d.today).sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:0);
+}
+const kindsIn=list=>[...new Set([...KINDS.map(k=>k[0]),...list.map(s=>s.name)])].map(n=>({...(list.find(s=>s.name===n)||kindOf(n==='Jiu-jitsu'?'jiu':n==='Stair stepper'?'stair':n)),name:n,all:list.filter(s=>s.name===n)}));
+const cap=t=>t[0].toUpperCase()+t.slice(1), times=n=>n===1?'once':n===2?'twice':n+' times', sum=(l,f)=>l.reduce((t,s)=>t+(s[f]||0),0), workoutsAnd=(w,k)=>[plural(w,'workout'),plural(k,'walk')].join(' and ');
+let woView='week',woAgo=0,woDay=null,woAll=false;
+const turnTo=(d,view,ago)=>{const t=at(d.today);if(view==='week'){const s=back(sunday(d.today),7*ago);return[s,back(s,-6)]}return[new Date(t.getFullYear(),t.getMonth()-ago,1,12),new Date(t.getFullYear(),t.getMonth()-ago+1,0,12)].map(key)};
+function workoutLink(d){
+  const b=$('wolink'), [s]=turnTo(d,'week',0), list=sessions(d).filter(x=>x.k>=s), did=kindsIn(list).filter(k=>k.all.length);
+  b.replaceChildren();const i=el('span',b,null,'badge');i.style.setProperty('--c','var(--exe)');icon('lift',i);const t=el('span',b);
+  const w=list.filter(x=>x.name!=='Walking').length;el('b',t,list.length?workoutsAnd(w,list.length-w)+' this week':'No workouts yet this week');
+  el('small',t,did.filter(k=>k.name!=='Walking').map(k=>k.name+' '+times(k.all.length)).join(', ')||'See your weeks and months','soft').style.fontSize='14px';
+  icon('next',b);b.onclick=()=>{tab='workouts';woAgo=0;woDay=null;woAll=false;scrollTo(0,0);draw(last)};
+}
+function workouts(d){
+  const all=sessions(d), week=woView==='week', [from,to]=turnTo(d,woView,woAgo), list=all.filter(s=>s.k>=from&&s.k<=to), kinds=kindsIn(list), oldest=all.length?all[all.length-1].k:d.today, md={month:'short',day:'numeric'};
+  $('woh').textContent=week?['This week','Last week'][woAgo]||name(from,md)+' to '+name(to,md):name(from,{month:'long',year:'numeric'});
+  $('wod').textContent=week&&woAgo<2?name(from,md)+' to '+name(to,md):'';$('wod').hidden=!$('wod').textContent;
+  const go=()=>{woDay=null;woAll=false;workouts(d)};
+  $('woturn').replaceChildren(...[[1,'Earlier '+woView,from<=oldest],[-1,'Later '+woView,!woAgo]].map(([n,t,off],i)=>{const b=el('button');b.setAttribute('aria-label',t);b.disabled=off;icon('next',b);b.onclick=()=>{woAgo+=n;go();const x=$('woturn').children;(x[i].disabled?x[1-i]:x[i]).focus({preventScroll:true})};return b}));
+  const box=$('wobox'), say=$('wosay');box.replaceChildren();say.hidden=true;
+  const line=s=>s.name+(s.cal?', '+N(s.cal)+' cal':'')+(s.min?(s.cal?' in ':', ')+hm(s.min):'');
+  if(week){
+    const g=el('div',box,null,'wk');g.id='wogrid';el('span',g);const ks=[...Array(7)].map((_,i)=>back(from,-i));ks.forEach(k=>el('span',g,'SMTWTFS'[at(k).getDay()],'d'+(k===d.today?' t':'')));
+    kinds.forEach(q=>{const n=el('span',g,q.name,'n');el('small',n,q.all.length?cap(times(q.all.length)):'–');ks.forEach(k=>{const c=q.all.filter(s=>s.k===k).length,e=el('i',g,c>1?c:null,c?'y':k>=d.today?'f':'');e.style.setProperty('--c',q.c);e.setAttribute('role','img');e.setAttribute('aria-label',q.name+', '+name(k)+': '+(c?times(c):'none'));if(c===1)icon('check',e)})});
+  }else{
+    const g=el('div',box,null,'cal');[...'SMTWTFS'].forEach(c=>el('span',g,c));for(let i=at(from).getDay();i--;)el('span',g);
+    for(let k=from;k<=to;k=back(k,-1)){const day=k,on=list.filter(s=>s.k===k),b=el('button',g,String(at(k).getDate()),(on.length?'has':'')+(k===d.today?' t':''));b.disabled=!on.length;b.setAttribute('aria-pressed',woDay===k);b.setAttribute('aria-label',name(k,{month:'long',day:'numeric'})+': '+(on.map(s=>s.name).join(', ')||'nothing'));
+      const dots=el('div',b);if(on.length)kinds.forEach((q,i)=>{const y=on.some(s=>s.name===q.name);if(i<4||y){const e=el('i',dots,null,y?'y':'');e.style.setProperty('--c',q.c)}});
+      b.onclick=()=>{woDay=woDay===day?null:day;workouts(d);$('wobox').querySelectorAll('button')[at(day).getDate()-1].focus({preventScroll:true})}}
+    say.hidden=false;const on=list.filter(s=>s.k===woDay);say.replaceChildren();
+    if(on.length){el('b',say,name(woDay,{weekday:'long',month:'short',day:'numeric'})+'. ').style.fontWeight=700;say.append(on.map(s=>line(s)).join('. ')+'.')}else{say.textContent=list.length?'Tap a day to see what you did.':'Nothing recorded this month.';}
+  }
+  const walks=list.filter(s=>s.name==='Walking'), cal=sum(list,'cal');
+  $('wosum').replaceChildren(...[[N(list.length-walks.length),'Workouts'],[N(walks.length),walks.length===1?'Walk':'Walks'],[N(new Set(list.map(s=>s.k)).size),'Active days']].map(([v,l])=>{const e=el('div');el('b',e,v);el('span',e,l);return e}));
+  $('wokinds').replaceChildren(...kinds.map(q=>{
+    const e=el('div',null,null,'quest');e.style.setProperty('--c',q.c);icon(q.icon,el('span',e,null,'badge'));const t=el('span',e), m=q.all.filter(s=>s.min), c=q.all.filter(s=>s.cal);
+    el('b',t,q.name);el('small',t,q.all.length?cap(times(q.all.length))+(m.length?', '+hm(sum(m,'min'))+' in all':''):week?'None this week':'None this month');
+    const a=el('span',e);a.style.textAlign='right';el('b',a,c.length?N(mean(c.map(s=>s.cal)))+' cal':'–');if(c.length>1)el('small',a,N(sum(c,'cal'))+' in all');return e}));
+  if(week&&!woAgo)$('wokinds').querySelectorAll('small').forEach(x=>{if(x.textContent==='None this week')x.textContent='None yet this week'});
+  const top=Math.max(1,...list.map(s=>s.cal||0)), shown=woAll?list:list.slice(0,10), L=$('wolist');
+  L.replaceChildren(...shown.map(s=>{const e=el('div',null,null,'each');e.style.setProperty('--c',s.c);const h=el('div',e,null,'row'), l=el('span',h,null,'lab');el('i',l);l.append(s.name);const v=el('b',h,s.cal?N(s.cal)+' ':'');el('small',v,s.cal?'cal':'no calories recorded');
+    el('p',e,name(s.k,{weekday:'short',month:'short',day:'numeric'})+(s.min?', '+hm(s.min):''));if(s.cal)el('i',el('div',e,null,'bar')).style.width=s.cal/top*100+'%';return e}));
+  if(!list.length)el('p',L,'Nothing recorded here'+(woAgo?'.':' yet.'),'soft').style.padding='14px 0';
+  if(shown.length<list.length){const b=el('button',L,'Show all '+list.length);b.style.cssText='width:100%;min-height:48px;font-weight:600;border-top:1px solid var(--faint)';b.onclick=()=>{woAll=true;workouts(d)}}
+  $('wonote').textContent=(cal?N(cal)+' active calories from workouts '+(week?woAgo?'that week':'this week':woAgo?'that month':'this month')+'. ':'')+'Jiu-jitsu is what your watch records as wrestling. New workouts arrive when your phone sends numbers.';
+}
 function weight(d){
   const w=d.weights||[], [day,lb]=w[0]||[], ago=day&&Math.round((at(d.today)-at(day))/864e5), v=$('lb');
   v.textContent=day?lb+' ':'– ';el('small',v,'lb');
@@ -802,6 +884,7 @@ function load(first){
 const pick=(sel,set)=>document.querySelectorAll(sel).forEach(b=>b.onclick=()=>{set(b);document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));if(last)draw(last)});
 pick('#views button',b=>{view=b.dataset.v;open.clear()});
 pick('#metrics button',b=>{metric=b.dataset.m});
+document.querySelectorAll('#wospan button').forEach(b=>b.onclick=()=>{woView=b.dataset.w;woAgo=0;woDay=null;woAll=false;document.querySelectorAll('#wospan button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(last)draw(last)});
 pick('nav button',b=>{tab=b.dataset.t;scrollTo(0,0);if(!last)TABS.forEach(t=>$(t).hidden=tab!==t)});
 {let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;for(let i=0;i<60;i++)sv('circle',$('stars'),{cx:rnd()*400,cy:rnd()*200,r:.4+rnd()*.9,opacity:.3+rnd()*.7});
 for(let i=0;i<110;i++){const y=346+rnd()*80;sv('ellipse',$('flowers'),{cx:rnd()*400,cy:y,rx:(y-320)/42,ry:(y-320)/52,fill:['#fff','#ffe27a','#f7b6d2','#c9b8ff'][i%4],opacity:.35+rnd()*.4})}}
