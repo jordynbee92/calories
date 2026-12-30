@@ -362,12 +362,13 @@ nav [aria-pressed=true]{background:light-dark(#e9ecf6,#36415f);color:var(--ink)}
 <section class="card"><div class="row" style="align-items:start"><div><p class="val" id="cv"></p><p class="soft" id="cd"></p></div><span class="chip" id="cavg"></span></div>
 <div id="chart"></div>
 <div class="seg" id="views" role="group" aria-label="Time range"><button data-v="day" aria-pressed="true">Days</button><button data-v="week" aria-pressed="false">Weeks</button><button data-v="month" aria-pressed="false">Months</button></div></section>
+<button class="card arrive" id="dexalink"></button>
 <h2 class="sec" id="logh"></h2><section class="card log" id="log"></section>
 <p class="soft" id="how" style="margin:14px 6px 0;font-size:14px"></p></main>
 
 <main id="dexa" hidden></main>
 </div>
-<nav id="nav" hidden aria-label="Pages"><button data-t="sleep" aria-pressed="false" hidden><svg class="ic"><use href="#i-moon"/></svg>Sleep</button><button data-t="game" aria-pressed="false"><svg class="ic"><use href="#i-trophy"/></svg>Game</button><button data-t="today" aria-pressed="true"><svg class="ic"><use href="#i-home"/></svg>Today</button><button data-t="trends" aria-pressed="false"><svg class="ic"><use href="#i-trend"/></svg>Trends</button><button data-t="dexa" aria-pressed="false"><svg class="ic"><use href="#i-body"/></svg>DEXA</button></nav>
+<nav id="nav" hidden aria-label="Pages"><button data-t="sleep" aria-pressed="false" hidden><svg class="ic"><use href="#i-moon"/></svg>Sleep</button><button data-t="game" aria-pressed="false"><svg class="ic"><use href="#i-trophy"/></svg>Game</button><button data-t="today" aria-pressed="true"><svg class="ic"><use href="#i-home"/></svg>Today</button><button data-t="trends" aria-pressed="false"><svg class="ic"><use href="#i-trend"/></svg>Trends</button><button data-t="workouts" aria-pressed="false"><svg class="ic"><use href="#i-lift"/></svg>Workouts</button></nav>
 <dialog id="party" aria-labelledby="partyh"></dialog>
 <script>{
 const source=d=>(d.head.innerHTML+d.body.innerHTML).trim(), mine=source(document); // this page as published, before anything changes it
@@ -419,7 +420,9 @@ function draw(d){
   $('upd').textContent=d.sample?'Sample numbers, not yours':d.updated?'Updated '+new Date(d.updated).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}):'Nothing sent from your phone yet';
   TABS.forEach(t=>$(t).hidden=tab!==t);
   const rested=Array.isArray(d.sleep)&&d.sleep.length>0;document.querySelector('[data-t=sleep]').hidden=document.querySelector('[data-m=sleep]').hidden=!rested;
-  if(tab==='today'){liftMissing(d);now(d);teaser(d);sleepLink(d);workoutLink(d);liftLink(d,$('liftlink'));goals(d);weight(d)}else if(tab==='workouts'){workouts(d);liftLink(d,$('liftlink2'))}else if(tab==='lifts')lifts(d);else if(tab==='sleep')sleep(d);else if(tab==='game')game(d);else if(tab==='trends')trends(d);else dexa(d.scans);
+  if(tab==='today'){liftMissing(d);now(d);teaser(d);sleepLink(d);workoutLink(d);liftLink(d,$('liftlink'));goals(d);weight(d)}else if(tab==='workouts'){workouts(d);liftLink(d,$('liftlink2'))}else if(tab==='lifts')lifts(d);else if(tab==='sleep')sleep(d);else if(tab==='game')game(d);else if(tab==='trends'){trends(d);dexaLink(d)}else dexa(d.scans);
+  // Lifts and DEXA have no button of their own, so the page they belong to stays lit
+  const lit={lifts:'workouts',dexa:'trends'}[tab]||tab;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===lit));
 }
 // A ring keeps its element between draws, so it moves from the old value instead of starting over.
 function ring(box,id,part,color,big,small){
@@ -741,7 +744,7 @@ function workoutLink(d){
   b.replaceChildren();const i=el('span',b,null,'badge');i.style.setProperty('--c','var(--exe)');icon('lift',i);const t=el('span',b);
   const w=list.filter(x=>x.name!=='Walking').length;el('b',t,list.length?workoutsAnd(w,list.length-w)+' this week':'No workouts yet this week');
   el('small',t,did.filter(k=>k.name!=='Walking').map(k=>k.name+' '+times(k.all.length)).join(', ')||'See your weeks and months','soft').style.fontSize='14px';
-  icon('next',b);b.onclick=()=>{tab='workouts';woAgo=0;woDay=null;woAll=false;scrollTo(0,0);draw(last)};
+  icon('next',b);b.onclick=()=>document.querySelector('[data-t=workouts]').click();
 }
 function workouts(d){
   const all=sessions(d), week=woView==='week', [from,to]=turnTo(d,woView,woAgo), list=all.filter(s=>s.k>=from&&s.k<=to), kinds=kindsIn(list), oldest=all.length?all[all.length-1].k:d.today, md={month:'short',day:'numeric'};
@@ -946,6 +949,12 @@ function chart(ps,pts,avg,m,show,d){
 }
 
 // scans: {dates:['yyyy-MM-dd', ...] oldest first, rows:[[group, measure, unit, value per date...]], notes}
+function dexaLink(d){
+  const b=$('dexalink'), c=d.scans, n=c?c.dates.length:0, at=n+2, r=m=>n&&(c.rows.find(x=>x[1]===m)||[])[at], fat=r('Body fat'), lean=r('Total lean mass');
+  b.replaceChildren();const i=el('span',b,null,'badge');i.style.setProperty('--c','var(--body,#4f7dff)');icon('body',i);const t=el('span',b);
+  el('b',t,'Body composition');el('small',t,n?[name(c.dates[n-1],{month:'short',year:'numeric'})+' DEXA scan',lean&&lean+' lb lean',fat&&fat+(/%/.test(fat)?'':'%')+' fat'].filter(Boolean).join(', '):'Your DEXA scans show up here','soft').style.fontSize='14px';
+  icon('next',b);b.onclick=()=>{tab='dexa';scrollTo(0,0);draw(last)};
+}
 function dexa(c){
   const box=$('dexa'), n=c?c.dates.length:0;box.replaceChildren();
   if(!n){const e=el('section',box,null,'card');e.style.marginTop='30px';const h=el('b',e,'No DEXA scans yet');h.style.fontWeight=700;el('p',e,'Add a scan to the DEXA tab of your sheet and it will show up here.','soft');return}
@@ -997,7 +1006,7 @@ const pick=(sel,set)=>document.querySelectorAll(sel).forEach(b=>b.onclick=()=>{s
 pick('#views button',b=>{view=b.dataset.v;open.clear()});
 pick('#metrics button',b=>{metric=b.dataset.m});
 document.querySelectorAll('#wospan button').forEach(b=>b.onclick=()=>{woView=b.dataset.w;woAgo=0;woDay=null;woAll=false;document.querySelectorAll('#wospan button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(last)draw(last)});
-pick('nav button',b=>{tab=b.dataset.t;scrollTo(0,0);if(!last)TABS.forEach(t=>$(t).hidden=tab!==t)});
+pick('nav button',b=>{tab=b.dataset.t;if(tab==='workouts'){woAgo=0;woDay=null;woAll=false}scrollTo(0,0);if(!last)TABS.forEach(t=>$(t).hidden=tab!==t)});
 {let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;for(let i=0;i<60;i++)sv('circle',$('stars'),{cx:rnd()*400,cy:rnd()*200,r:.4+rnd()*.9,opacity:.3+rnd()*.7});
 for(let i=0;i<110;i++){const y=346+rnd()*80;sv('ellipse',$('flowers'),{cx:rnd()*400,cy:y,rx:(y-320)/42,ry:(y-320)/52,fill:['#fff','#ffe27a','#f7b6d2','#c9b8ff'][i%4],opacity:.35+rnd()*.4})}}
 matchMedia('(prefers-color-scheme:dark)').onchange=()=>last&&draw(last);
