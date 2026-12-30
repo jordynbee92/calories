@@ -300,9 +300,6 @@ nav [aria-pressed=true]{background:light-dark(#e9ecf6,#36415f);color:var(--ink)}
 <section class="card tip"><h2><svg class="ic" style="color:#7a6cf0"><use href="#i-spark"/></svg><span id="tiph"></span></h2><p id="tip"></p></section>
 <button class="card arrive" id="gamelink"></button>
 <button class="card arrive" id="scoop" aria-pressed="false" hidden><span class="badge" style="--c:#7a6cf0"><svg class="ic"><use href="#i-scoop"/></svg></span><span><b id="scooph"></b><small class="soft" id="scoops" style="font-size:14px"></small></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></button><p id="scoopmsg" role="status"></p>
-<button class="card arrive" id="sleeplink" hidden></button>
-<button class="card arrive" id="wolink"></button>
-<button class="card arrive" id="liftlink" hidden></button>
 <h2 class="sec">Energy balance</h2>
 <section class="card"><div class="row"><p class="val" id="bal"></p><span class="chip" id="balchip"></span></div>
 <div class="scale"><i id="knob"></i></div><div class="ends"><span>Deficit</span><span>Even</span><span>Surplus</span></div>
@@ -326,7 +323,7 @@ nav [aria-pressed=true]{background:light-dark(#e9ecf6,#36415f);color:var(--ink)}
 <div class="seg" id="wospan" role="group" aria-label="Time range" style="margin-top:22px;background:var(--card)"><button data-w="week" aria-pressed="true">Week</button><button data-w="month" aria-pressed="false">Month</button></div>
 <section class="card"><div class="row"><div><b id="woh" style="font-weight:700"></b><p class="soft" id="wod"></p></div><div class="turn" id="woturn"></div></div>
 <div id="wobox" style="margin-top:16px"></div><p id="wosay" role="status" hidden></p><div class="three" id="wosum"></div></section>
-<button class="card arrive" id="liftlink2" hidden></button>
+<button class="card arrive" id="liftlink" hidden></button>
 <h2 class="sec">Average calories per workout</h2><section class="card" id="wokinds" style="padding-block:4px"></section>
 <h2 class="sec">Every workout</h2><section class="card" id="wolist" style="padding-block:4px"></section>
 <p class="soft" id="wonote" style="margin:14px 6px 0;font-size:14px"></p>
@@ -420,7 +417,7 @@ function draw(d){
   $('upd').textContent=d.sample?'Sample numbers, not yours':d.updated?'Updated '+new Date(d.updated).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}):'Nothing sent from your phone yet';
   TABS.forEach(t=>$(t).hidden=tab!==t);
   const rested=Array.isArray(d.sleep)&&d.sleep.length>0;document.querySelector('[data-t=sleep]').hidden=document.querySelector('[data-m=sleep]').hidden=!rested;
-  if(tab==='today'){liftMissing(d);now(d);teaser(d);sleepLink(d);workoutLink(d);liftLink(d,$('liftlink'));goals(d);weight(d)}else if(tab==='workouts'){workouts(d);liftLink(d,$('liftlink2'))}else if(tab==='lifts')lifts(d);else if(tab==='sleep')sleep(d);else if(tab==='game')game(d);else if(tab==='trends'){trends(d);dexaLink(d)}else dexa(d.scans);
+  if(tab==='today'){liftMissing(d);now(d);teaser(d);goals(d);weight(d)}else if(tab==='workouts'){workouts(d);liftLink(d)}else if(tab==='lifts')lifts(d);else if(tab==='sleep')sleep(d);else if(tab==='game')game(d);else if(tab==='trends'){trends(d);dexaLink(d)}else dexa(d.scans);
   // Lifts and DEXA have no button of their own, so the page they belong to stays lit
   const lit={lifts:'workouts',dexa:'trends'}[tab]||tab;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===lit));
 }
@@ -678,13 +675,6 @@ const mins=t=>t.slice(0,2)*60+ +t.slice(3), clock=m=>{m=Math.round((m+1440)%1440
 const STAGE={A:['Awake','--awake',7],R:['REM','--rem',5],C:['Core','--core',6],D:['Deep','--deep',4],S:['Asleep','--plain']};
 const pieces=r=>(r[8]||'').split(' ').filter(Boolean).map(p=>[p[0],+p.slice(1)]);
 let night=null;
-function sleepLink(d){
-  const b=$('sleeplink'), r=(d.sleep||[])[0];b.hidden=!r;if(!r)return;const now=r[0]===d.today, goal=d.goals&&d.goals.sleep;
-  b.replaceChildren();const i=el('span',b,null,'badge');i.style.setProperty('--c','#7a6cf0');icon('moon',i);const t=el('span',b);
-  el('b',t,now?'Slept '+hm(r[1]):'Last night isn’t here yet');
-  el('small',t,now?clock(mins(r[2]))+' to '+clock(mins(r[3]))+(goal?r[1]>=goal?', goal met':', '+hm(goal-r[1])+' under your goal':''):'It arrives the next time your phone sends numbers.','soft').style.fontSize='14px';
-  icon('next',b);b.onclick=()=>{night=null;document.querySelector('[data-t=sleep]').click()};
-}
 function sleep(d){
   const all=d.sleep, ks=[...Array(7)].map((_,i)=>back(d.today,6-i)), by=new Map(all.map(r=>[r[0],r])), r=by.get(night)||all[0], goal=d.goals&&d.goals.sleep, from=mins(r[2]), to=mins(r[3]), list=pieces(r), css=c=>'var('+STAGE[c][1]+')';
   const title=r[0]===d.today?'Last night':name(back(r[0],1),{weekday:'long'})+' night';
@@ -736,16 +726,9 @@ function sessions(d){
   return list.filter(s=>s.k<=d.today).sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:0);
 }
 const kindsIn=list=>[...new Set([...KINDS.map(k=>k[0]),...list.map(s=>s.name)])].map(n=>({...(list.find(s=>s.name===n)||kindOf(n==='Jiu-jitsu'?'jiu':n==='Stair stepper'?'stair':n)),name:n,all:list.filter(s=>s.name===n)}));
-const cap=t=>t[0].toUpperCase()+t.slice(1), times=n=>n===1?'once':n===2?'twice':n+' times', sum=(l,f)=>l.reduce((t,s)=>t+(s[f]||0),0), workoutsAnd=(w,k)=>[plural(w,'workout'),plural(k,'walk')].join(' and ');
+const cap=t=>t[0].toUpperCase()+t.slice(1), times=n=>n===1?'once':n===2?'twice':n+' times', sum=(l,f)=>l.reduce((t,s)=>t+(s[f]||0),0);
 let woView='week',woAgo=0,woDay=null,woAll=false;
 const turnTo=(d,view,ago)=>{const t=at(d.today);if(view==='week'){const s=back(sunday(d.today),7*ago);return[s,back(s,-6)]}return[new Date(t.getFullYear(),t.getMonth()-ago,1,12),new Date(t.getFullYear(),t.getMonth()-ago+1,0,12)].map(key)};
-function workoutLink(d){
-  const b=$('wolink'), [s]=turnTo(d,'week',0), list=sessions(d).filter(x=>x.k>=s), did=kindsIn(list).filter(k=>k.all.length);
-  b.replaceChildren();const i=el('span',b,null,'badge');i.style.setProperty('--c','var(--exe)');icon('lift',i);const t=el('span',b);
-  const w=list.filter(x=>x.name!=='Walking').length;el('b',t,list.length?workoutsAnd(w,list.length-w)+' this week':'No workouts yet this week');
-  el('small',t,did.filter(k=>k.name!=='Walking').map(k=>k.name+' '+times(k.all.length)).join(', ')||'See your weeks and months','soft').style.fontSize='14px';
-  icon('next',b);b.onclick=()=>document.querySelector('[data-t=workouts]').click();
-}
 function workouts(d){
   const all=sessions(d), week=woView==='week', [from,to]=turnTo(d,woView,woAgo), list=all.filter(s=>s.k>=from&&s.k<=to), kinds=kindsIn(list), oldest=all.length?all[all.length-1].k:d.today, md={month:'short',day:'numeric'};
   $('woh').textContent=week?['This week','Last week'][woAgo]||name(from,md)+' to '+name(to,md):name(from,{month:'long',year:'numeric'});
@@ -808,8 +791,8 @@ const change=(e,m)=>{const v=e.all.map(x=>m.get(x.sets)).filter(x=>x!=null);retu
 const moved=(c,m)=>Math.abs(c)<.05||m.f(c)===m.f(0)?'No change':m.less?m.f(c)+(c>0?' less':' more'):(c>0?'Up ':'Down ')+m.f(Math.abs(c));
 let liftName=null,liftKind=null,liftAt=0,liftAll=false;
 const toLifts=()=>{tab='lifts';liftAt=0;scrollTo(0,0);draw(last)};
-function liftLink(d,b){
-  b.hidden=!Array.isArray(d.lifts);if(b.hidden)return;const B=liftBook(d), w=B.days[0], n=w?w.all.filter(x=>x.best).length:0;
+function liftLink(d){
+  const b=$('liftlink');  b.hidden=!Array.isArray(d.lifts);if(b.hidden)return;const B=liftBook(d), w=B.days[0], n=w?w.all.filter(x=>x.best).length:0;
   b.replaceChildren();const i=el('span',b,null,'badge');i.style.setProperty('--c','#4f7dff');icon('lift',i);const t=el('span',b);
   el('b',t,w?'Last lift: '+w.title:'See your lifts here');el('small',t,w?name(w.k)+', '+plural(w.all.length,'exercise')+(n?', '+plural(n,'new best'):''):'Bring in your workouts from Strong','soft').style.fontSize='14px';icon('next',b);b.onclick=toLifts;
 }
@@ -1006,7 +989,7 @@ const pick=(sel,set)=>document.querySelectorAll(sel).forEach(b=>b.onclick=()=>{s
 pick('#views button',b=>{view=b.dataset.v;open.clear()});
 pick('#metrics button',b=>{metric=b.dataset.m});
 document.querySelectorAll('#wospan button').forEach(b=>b.onclick=()=>{woView=b.dataset.w;woAgo=0;woDay=null;woAll=false;document.querySelectorAll('#wospan button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(last)draw(last)});
-pick('nav button',b=>{tab=b.dataset.t;if(tab==='workouts'){woAgo=0;woDay=null;woAll=false}scrollTo(0,0);if(!last)TABS.forEach(t=>$(t).hidden=tab!==t)});
+pick('nav button',b=>{tab=b.dataset.t;night=null;if(tab==='workouts'){woAgo=0;woDay=null;woAll=false}scrollTo(0,0);if(!last)TABS.forEach(t=>$(t).hidden=tab!==t)});
 {let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;for(let i=0;i<60;i++)sv('circle',$('stars'),{cx:rnd()*400,cy:rnd()*200,r:.4+rnd()*.9,opacity:.3+rnd()*.7});
 for(let i=0;i<110;i++){const y=346+rnd()*80;sv('ellipse',$('flowers'),{cx:rnd()*400,cy:y,rx:(y-320)/42,ry:(y-320)/52,fill:['#fff','#ffe27a','#f7b6d2','#c9b8ff'][i%4],opacity:.35+rnd()*.4})}}
 matchMedia('(prefers-color-scheme:dark)').onchange=()=>last&&draw(last);
