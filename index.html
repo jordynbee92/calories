@@ -56,6 +56,8 @@ svg{display:block}.ic{width:1.25em;height:1.25em;fill:none;stroke:currentColor;s
 .tip{border-radius:22px;box-shadow:0 6px 24px var(--shade),inset 0 0 0 1.5px light-dark(#c9c8ff,#4a4f91)}
 .tip h2{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:4px}
 .tip p{line-height:1.5}
+#coachgo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:14px;border-radius:15px;background:light-dark(#efedff,#2b2f5c);color:light-dark(#4b3fc4,#cfcaff);font-weight:600}#coachgo[hidden]{display:none}
+#coach{margin-top:30px}#coach .tip h2{font-size:20px;line-height:1.3;align-items:flex-start}#coach .tip p+p{margin-top:10px}#coach ul{list-style:none;margin:0;padding:0}#coach li{display:flex;gap:12px;padding:13px 0;line-height:1.45}#coach li+li{border-top:1px solid var(--faint)}#coach li .ic{flex:none;margin-top:2px;color:var(--c)}
 .sec{margin:28px 4px 0;font-size:20px;font-weight:700;letter-spacing:-.015em}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .lab{display:flex;align-items:center;gap:8px;font-weight:600}
@@ -297,7 +299,7 @@ nav [aria-pressed=true]{background:light-dark(#e9ecf6,#36415f);color:var(--ink)}
 <main id="today" hidden>
 <div class="card" id="liftmiss" hidden><a id="lmgo" class="arrive" href="https://link.strong.app/"></a><button id="lmno" aria-label="Hide this reminder"><svg class="ic"><use href="#i-x"/></svg></button></div>
 <div class="rings lit" id="rings"></div>
-<section class="card tip"><h2><svg class="ic" style="color:#7a6cf0"><use href="#i-spark"/></svg><span id="tiph"></span></h2><p id="tip"></p></section>
+<section class="card tip"><h2><svg class="ic" style="color:#7a6cf0"><use href="#i-spark"/></svg><span id="tiph"></span></h2><p id="tip"></p><button id="coachgo" hidden><svg class="ic"><use href="#i-spark"/></svg>How am I doing?</button></section>
 <button class="card arrive" id="gamelink"></button>
 <button class="card arrive" id="scoop" aria-pressed="false" hidden><span class="badge" style="--c:#7a6cf0"><svg class="ic"><use href="#i-scoop"/></svg></span><span><b id="scooph"></b><small class="soft" id="scoops" style="font-size:14px"></small></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></button><p id="scoopmsg" role="status"></p>
 <h2 class="sec">Energy balance</h2>
@@ -364,6 +366,8 @@ nav [aria-pressed=true]{background:light-dark(#e9ecf6,#36415f);color:var(--ink)}
 <p class="soft" id="how" style="margin:14px 6px 0;font-size:14px"></p></main>
 
 <main id="dexa" hidden></main>
+
+<main id="coach" hidden></main>
 </div>
 <nav id="nav" hidden aria-label="Pages"><button data-t="sleep" aria-pressed="false" hidden><svg class="ic"><use href="#i-moon"/></svg>Sleep</button><button data-t="game" aria-pressed="false"><svg class="ic"><use href="#i-trophy"/></svg>Game</button><button data-t="today" aria-pressed="true"><svg class="ic"><use href="#i-home"/></svg>Today</button><button data-t="trends" aria-pressed="false"><svg class="ic"><use href="#i-trend"/></svg>Trends</button><button data-t="workouts" aria-pressed="false"><svg class="ic"><use href="#i-lift"/></svg>Workouts</button></nav>
 <dialog id="party" aria-labelledby="partyh"></dialog>
@@ -386,15 +390,15 @@ const word=b=>Math.round(b)===0?'Even':N(Math.abs(b))+(b<0?' deficit':' surplus'
 const el=(t,a,text,c)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(c)e.className=c;if(a)a.append(e);return e};
 const NS='http://www.w3.org/2000/svg', sv=(t,a,o={})=>{const e=document.createElementNS(NS,t);for(const k in o)e.setAttribute(k,o[k]);if(a)a.append(e);return e};
 const icon=(id,a)=>{const s=sv('svg',a,{class:'ic','aria-hidden':'true'});sv('use',s,{href:'#i-'+id});return s};
-const TABS=['today','workouts','lifts','sleep','game','trends','dexa'];
+const TABS=['today','workouts','lifts','sleep','game','trends','dexa','coach'];
 let last=null,view='day',tab='today',metric=null,base=null,open=new Set();
 
-// Data: {today, updated, baseline, goals, days:{date:{eaten|null, workouts, walk, protein, carbs, fat, exercise, satfat, fiber, sugar}}, weights:[[date, lb]] newest first, workoutLog:[[date, type, minutes, active calories]] newest first, lifts:[[date, start, workout, exercise, sets, note]] newest first, sleep:[[date it ended, minutes asleep, from, to, deep, rem, core, awake, pieces like 'C65 D30 A2']] newest first, scans, name}
+// Data: {today, updated, baseline, goals, days:{date:{eaten|null, workouts, walk, protein, carbs, fat, exercise, satfat, fiber, sugar}}, weights:[[date, lb]] newest first, workoutLog:[[date, type, minutes, active calories]] newest first, lifts:[[date, start, workout, exercise, sets, note]] newest first, sleep:[[date it ended, minutes asleep, from, to, deep, rem, core, awake, pieces like 'C65 D30 A2']] newest first, scans, name, coach:{date, written, headline, read, well:[], notice:[], next} or null}
 function sample(){
   const today=key(new Date()), v=[[1240,263],[1650,263],[1980,310],[null,332],[1720,0],[2310,0],[1590,240],[1810,277],[1490,0],[2240,180],[null,0],[1680,295],[1530,0],[1900,150]];
   const kinds=[['Walking',3],['Stair Climbing',2],['Walking',4],['Traditional Strength Training',3],['Walking',2],['Wrestling',3],['Walking',5]], workoutLog=[];
   for(let n=0;n<60;n++){const k=back(today,n);kinds.forEach(([t,m],i)=>{if((n*3+i*2)%7<m&&(i%2||n%3!==1)&&(i<3||n%2)&&(i!==4))workoutLog.push([k,t,24+(n*7+i*11)%31,t==='Walking'?95+(n*13)%60:190+(n*17+i*29)%170])})}
-  return {today,updated:Date.now()-6e4,baseline:1900,sample:true,workoutLog,lifts:sampleLifts(today),goals:{protein:110,walk:45,weight:155,sleep:420,macros:{protein:120,carbs:210,fat:65},nutrients:{satfat:{max:22},fiber:{min:28},sugar:{max:100}}},sleep:[[0,'23:05',0],[1,'22:40',25],[2,'00:10',-45],[4,'22:20',50],[5,'23:00',10],[6,'23:45',-30],[8,'22:50',15],[9,'22:30',30],[10,'00:30',-60],[12,'23:00',5]].map(([n,from,more])=>{const p='C38 D42 C25 R14 A3 C52 D31 C28 R26 C61 A6 R33 C'+(74+more)+' R21',s={C:0,D:0,R:0,A:0};p.split(' ').forEach(x=>s[x[0]]+=+x.slice(1));const t=(from.slice(0,2)*60+ +from.slice(3)+s.C+s.D+s.R+s.A)%1440;return[back(today,n),s.C+s.D+s.R,from,String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0'),s.D,s.R,s.C,s.A,p]}),creatine:[1,2,3,4,6,7].map(n=>back(today,n)),weights:[[1,163.4],[2,163.9],[5,163.6],[8,164.4],[12,165]].map(([n,w])=>[back(today,n),w]),
+  return {today,updated:Date.now()-6e4,baseline:1900,sample:true,coach:{date:today,written:'5:12 AM',headline:'Stronger, even though the scale is quiet',read:'Your weight has moved less than a pound in two weeks, but your squat and bench are both up. That can mean you’re holding on to muscle while you lose a little fat.\nFood was logged on 12 of the last 14 days, so the calorie numbers are fairly solid.',well:['Bench press is up 10 lb this month.','You ended 9 of 12 logged days in a deficit.'],notice:['Sleep ran under 6 hours before both of your lighter lifting days.'],next:'Add about 25 g of protein at breakfast. Most of your short days start with a low-protein morning.'},workoutLog,lifts:sampleLifts(today),goals:{protein:110,walk:45,weight:155,sleep:420,macros:{protein:120,carbs:210,fat:65},nutrients:{satfat:{max:22},fiber:{min:28},sugar:{max:100}}},sleep:[[0,'23:05',0],[1,'22:40',25],[2,'00:10',-45],[4,'22:20',50],[5,'23:00',10],[6,'23:45',-30],[8,'22:50',15],[9,'22:30',30],[10,'00:30',-60],[12,'23:00',5]].map(([n,from,more])=>{const p='C38 D42 C25 R14 A3 C52 D31 C28 R26 C61 A6 R33 C'+(74+more)+' R21',s={C:0,D:0,R:0,A:0};p.split(' ').forEach(x=>s[x[0]]+=+x.slice(1));const t=(from.slice(0,2)*60+ +from.slice(3)+s.C+s.D+s.R+s.A)%1440;return[back(today,n),s.C+s.D+s.R,from,String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0'),s.D,s.R,s.C,s.A,p]}),creatine:[1,2,3,4,6,7].map(n=>back(today,n)),weights:[[1,163.4],[2,163.9],[5,163.6],[8,164.4],[12,165]].map(([n,w])=>[back(today,n),w]),
     days:Object.fromEntries([...v,...v,...v].map(([eaten,workouts],i)=>[back(today,i),{eaten,workouts,...(eaten&&{protein:Math.round(eaten/16),carbs:Math.round(eaten/9.5),fat:Math.round(eaten/31),satfat:Math.round(eaten/95),fiber:Math.round(eaten/80),sugar:Math.round(eaten/40)}),walk:workouts?Math.round(workouts/4.2):0,...(i%3===1&&{exercise:i%2?'Traditional Strength Training':'Rowing, Stair Climbing'})}])),
     scans:{dates:['2024-03-10','2025-08-20'],rows:[['Muscle','Total lean mass','lb','104.2','107.9'],['Muscle','Arms','lb','10.1','11.0'],['Muscle','Legs','lb','35.6','36.8'],['Fat','Fat mass','lb','55.4','50.1'],['Fat','Body fat','%','33.5','30.6'],['Other','BMI','','27.1','26.8']],notes:[]}};
 }
@@ -413,13 +417,13 @@ function draw(d){
   last=d;const h=new Date().getHours(), who=d.name?', '+d.name:'';$('setup').hidden=true;$('nav').hidden=false;
   document.body.className=dark()?'night':h>=17||h<6?'evening':'';
   $('date').textContent=name(d.today,{weekday:'long',month:'long',day:'numeric'});
-  $('hello').textContent={today:h<12?'Good morning'+who:h<17?'Good afternoon'+who:'Good evening'+who,workouts:'Workouts',lifts:'Lifts',sleep:'Sleep',game:'Your climb',trends:'Trends',dexa:'Body composition'}[tab];
+  $('hello').textContent={today:h<12?'Good morning'+who:h<17?'Good afternoon'+who:'Good evening'+who,workouts:'Workouts',lifts:'Lifts',sleep:'Sleep',game:'Your climb',trends:'Trends',dexa:'Body composition',coach:'How you’re doing'}[tab];
   $('upd').textContent=d.sample?'Sample numbers, not yours':d.updated?'Updated '+new Date(d.updated).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}):'Nothing sent from your phone yet';
   TABS.forEach(t=>$(t).hidden=tab!==t);
   const rested=Array.isArray(d.sleep)&&d.sleep.length>0;document.querySelector('[data-t=sleep]').hidden=document.querySelector('[data-m=sleep]').hidden=!rested;
-  if(tab==='today'){liftMissing(d);now(d);teaser(d);goals(d);weight(d)}else if(tab==='workouts'){workouts(d);liftLink(d)}else if(tab==='lifts')lifts(d);else if(tab==='sleep')sleep(d);else if(tab==='game')game(d);else if(tab==='trends'){trends(d);dexaLink(d)}else dexa(d.scans);
-  // Lifts and DEXA have no button of their own, so the page they belong to stays lit
-  const lit={lifts:'workouts',dexa:'trends'}[tab]||tab;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===lit));
+  if(tab==='today'){liftMissing(d);now(d);coachLink(d);teaser(d);goals(d);weight(d)}else if(tab==='workouts'){workouts(d);liftLink(d)}else if(tab==='lifts')lifts(d);else if(tab==='sleep')sleep(d);else if(tab==='game')game(d);else if(tab==='trends'){trends(d);dexaLink(d)}else if(tab==='coach')coach(d);else dexa(d.scans);
+  // Lifts, DEXA and Coach have no tab of their own, so the page they belong to stays lit
+  const lit={lifts:'workouts',dexa:'trends',coach:'today'}[tab]||tab;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===lit));
 }
 // A ring keeps its element between draws, so it moves from the old value instead of starting over.
 function ring(box,id,part,color,big,small){
@@ -932,6 +936,16 @@ function chart(ps,pts,avg,m,show,d){
 }
 
 // scans: {dates:['yyyy-MM-dd', ...] oldest first, rows:[[group, measure, unit, value per date...]], notes}
+// The write-up is made once a day and kept in the sheet. The button stays hidden until there is one.
+function coachLink(d){const b=$('coachgo');b.hidden=!d.coach;b.onclick=()=>{tab='coach';scrollTo(0,0);draw(last)}}
+function coach(d){
+  const c=d.coach, box=$('coach');box.replaceChildren();if(!c)return;
+  const top=el('section',box,null,'card tip'), h=el('h2',top), i=icon('spark',h);i.style.color='#7a6cf0';el('span',h,c.headline);
+  c.read.split(/\n+/).filter(Boolean).forEach(t=>el('p',top,t));
+  const list=(title,items,ic,color)=>{if(!items.length)return;el('h2',box,title,'sec');const s=el('section',box,null,'card');s.style.paddingBlock='4px';const u=el('ul',s);items.forEach(t=>{const l=el('li',u);l.style.setProperty('--c',color);icon(ic,l);el('span',l,t)})};
+  list('Going well',c.well,'check','var(--walk)');list('Worth noticing',c.notice,'trend','var(--cal)');list('Try this next',c.next?[c.next]:[],'next','#7a6cf0');
+  const n=gap(c.date,d.today);el('p',box,'Written '+(n===0?'today':n===1?'yesterday':name(c.date,{weekday:'long',month:'short',day:'numeric'}))+(c.written?' at '+c.written:'')+' by Claude, from the numbers in your sheet. Not medical advice.','soft').style.cssText='margin:14px 6px 0;font-size:14px';
+}
 function dexaLink(d){
   const b=$('dexalink'), c=d.scans, n=c?c.dates.length:0, at=n+2, r=m=>n&&(c.rows.find(x=>x[1]===m)||[])[at], fat=r('Body fat'), lean=r('Total lean mass');
   b.replaceChildren();const i=el('span',b,null,'badge');i.style.setProperty('--c','var(--body,#4f7dff)');icon('body',i);const t=el('span',b);
